@@ -731,10 +731,12 @@ router.post(
 /**
  * Mot de passe oublie, etape 1 : envoi d'un code a 6 chiffres par email.
  *
- * Anti-enumeration : la reponse est TOUJOURS 200 `{ ok: true }`, que le compte
- * existe ou non (et meme pendant le cooldown). En developpement, si Mailjet n'est
- * pas configure (ou echoue), le code est renvoye dans `dev_code` (jamais en
- * production, jamais journalise).
+ * L'adresse est verifiee AVANT tout envoi : si aucun compte n'y est lie, on
+ * repond 404 `EMAIL_NOT_FOUND` et AUCUN code n'est genere, stocke ou envoye
+ * (choix produit : plus d'anti-enumeration sur ce champ). Le reste du flux
+ * reste protege par le rate-limit et par le code hashe. En developpement, si
+ * Mailjet n'est pas configure (ou echoue), le code est renvoye dans
+ * `dev_code` (jamais en production, jamais journalise).
  */
 router.post(
   '/forgot-password',
@@ -745,7 +747,10 @@ router.post(
     const ok = { ok: true as const };
 
     const user = await prisma.user.findUnique({ where: { email } });
-    if (!user || !user.email) return res.json(ok);
+    // Adresse sans compte : on s'arrete AVANT de generer / envoyer quoi que ce soit.
+    if (!user || !user.email) {
+      throw ApiError.notFound('Aucun compte associe a cet email', 'EMAIL_NOT_FOUND');
+    }
 
     // Cooldown par compte : ne pas renvoyer un code a chaque clic.
     const last = await prisma.passwordResetCode.findFirst({

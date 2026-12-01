@@ -41,6 +41,8 @@ export const ERROR_CODES = [
   // auth
   'USER_NOT_FOUND',
   'EMAIL_TAKEN',
+  // mot de passe oublie : aucune adresse de la requete ne lie a un compte
+  'EMAIL_NOT_FOUND',
   'INVALID_CREDENTIALS',
   'ROLE_DISABLED',
   'ADMIN_ACCOUNT_PROTECTED',
