@@ -54,7 +54,7 @@ import { diffuseOrderToLivreurs, getFreeLivreurUserIds } from '../services/dispa
 import { orderInclude } from '../lib/orderInclude';
 import { deleteMediaAsset, processCategoryUpload } from '../lib/media';
 import { broadcast, emitToOrder } from '../socket/io';
-import { notify, notifyAssignedLivreur } from '../lib/notify';
+import { notify, notifyAssignedLivreur, notifyAllClients } from '../lib/notify';
 import { pushNewMessageToUser } from '../lib/push';
 import type { Prisma } from '@prisma/client';
 
@@ -223,6 +223,13 @@ adminRouter.post(
     const restaurant = await prisma.restaurant.create({
       data: { ...(body as Prisma.RestaurantUncheckedCreateInput), created_by_admin_id: req.user!.id },
     });
+    // Notifier tous les clients du nouveau commerce
+    await notifyAllClients(
+      'Nouveau commerce !',
+      `Découvrez ${restaurant.name} : ${restaurant.category === 'epicerie' ? 'nouvelle épicerie' : 'nouveau restaurant'} disponible.`,
+      'restaurant_new',
+      { restaurant_id: restaurant.id, restaurant_name: restaurant.name }
+    );
     res.status(201).json(restaurant);
   }),
 );

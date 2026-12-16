@@ -330,6 +330,8 @@ export const createRestaurantSchema = z.object({
     logo_url: z.string().min(1).nullable().optional(),
     cover_url: z.string().min(1).nullable().optional(),
     address: z.string().trim().min(3),
+    /** Telephone du commerce (affiche sur la carte livreur) ; null/omis = pas de numero. */
+    phone: z.string().trim().max(30).nullable().optional(),
     latitude: z.coerce.number().min(-90).max(90),
     longitude: z.coerce.number().min(-180).max(180),
     is_open: z.boolean().optional(),

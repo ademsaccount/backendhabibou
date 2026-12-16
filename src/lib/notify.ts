@@ -30,6 +30,19 @@ export async function notifyAdmins(title: string, body: string, type = 'info', d
   await Promise.all(admins.map((a) => notify({ user_id: a.id, title, body, type, data })));
 }
 
+/** Notifie tous les clients (role = client) : in-app + push si token dispo. */
+export async function notifyAllClients(title: string, body: string, type = 'info', data?: Record<string, unknown>) {
+  const clients = await prisma.user.findMany({ where: { role: 'client' }, select: { id: true, expo_push_token: true, locale: true } });
+  await Promise.all(clients.map((c) => notify({ user_id: c.id, title, body, type, data })));
+  // Push notifications en arrière-plan (best-effort)
+  const { pushNewMessageToUser } = await import('./push');
+  await Promise.allSettled(
+    clients
+      .filter((c) => c.expo_push_token)
+      .map((c) => pushNewMessageToUser(c.id, '', body).catch(() => void 0))
+  );
+}
+
 /**
  * Notifie le livreur assigné (non-admin, autre que l'expéditeur) : in-app +
  * push sonore. Sans effet s'il n'y en a pas.

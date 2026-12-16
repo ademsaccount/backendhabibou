@@ -34,6 +34,7 @@ type SeedRestaurant = {
   logo_url?: string;
   cover_url?: string;
   opening_hours?: { open: string; close: string };
+  phone?: string;
   products: SeedProduct[];
 };
 
@@ -124,6 +125,7 @@ async function main() {
       logo_url: 'https://picsum.photos/seed/lepetitchef/200',
       cover_url: 'https://picsum.photos/seed/lepetitchefcover/800/400',
       opening_hours: { open: '11:00', close: '23:00' },
+      phone: '+21690351352', // chmoula
       products: [
         { name: 'Tajine Poulet Citron', price: 55, category: 'Plats', description: 'Poulet, olives, citron confit', image_url: 'https://picsum.photos/seed/tajine/400/300', dish_type: 'Plat', ingredients: [{ name: 'Olives', is_default_checked: true }, { name: 'Citron confit', is_default_checked: true }, { name: 'Harissa', extra_price: 2 }, { name: 'Amandes grillées', extra_price: 5 }] },
         { name: 'Couscous Poulet', price: 60, category: 'Plats', description: 'Vraie semoule, 7 legumes', image_url: 'https://picsum.photos/seed/couscous/400/300', dish_type: 'Plat' },
@@ -145,6 +147,7 @@ async function main() {
       longitude: -7.605,
       logo_url: 'https://picsum.photos/seed/burger/200',
       cover_url: 'https://picsum.photos/seed/burgercover/800/400',
+      phone: '+21696166005', // r17
       products: [
         { name: 'Classic Burger', price: 45, category: 'Burgers', description: 'Steak 150g, cheddar, sauce maison', image_url: 'https://picsum.photos/seed/classicburger/400/300', dish_type: 'Burger', options: { suppléments: [{ name: 'Bacon', price: 8 }, { name: 'Fromage extra', price: 5 }] } },
         { name: 'Double Cheese', price: 60, category: 'Burgers', description: 'Double steak, double cheddar', image_url: 'https://picsum.photos/seed/double/400/300', dish_type: 'Burger', ingredients: [{ name: 'Cheddar', is_default_checked: true }, { name: 'Sauce barbecue', extra_price: 3 }, { name: 'Oignons croustillants', extra_price: 2 }] },
@@ -166,6 +169,7 @@ async function main() {
       longitude: -7.64,
       logo_url: 'https://picsum.photos/seed/marche/200',
       cover_url: 'https://picsum.photos/seed/marchecover/800/400',
+      phone: '+21621800313', // friscobite
       products: [
         { name: 'Pain Integral', price: 6, category: 'Boulangerie', image_url: 'https://picsum.photos/seed/pain/400/300' },
         { name: 'Tomates 1kg', price: 8, category: 'Legumes', image_url: 'https://picsum.photos/seed/tomates/400/300' },
@@ -185,6 +189,7 @@ async function main() {
       longitude: -7.601,
       logo_url: 'https://picsum.photos/seed/pharma/200',
       cover_url: 'https://picsum.photos/seed/pharmacover/800/400',
+      phone: '+21697005299', // tacosta
       products: [
         { name: 'Paracetamol 500mg', price: 12, category: 'Douleur', description: 'Boite de 20 comprimes', image_url: 'https://picsum.photos/seed/para/400/300', medication_category_id: 'seed-medcat-1' },
         { name: 'Ibuprofène 400mg', price: 18, category: 'Douleur', description: 'Boite de 20 comprimes', image_url: 'https://picsum.photos/seed/ibupro/400/300', medication_category_id: 'seed-medcat-1' },
@@ -217,7 +222,9 @@ async function main() {
     const { products, ...rest } = r;
     const restaurant = await prisma.restaurant.upsert({
       where: { id: r.id },
-      update: {},
+      // phone : seul champ rejoue a chaque seed pour appliquer les numeros meme
+      // sur les lignes deja existantes (l'insertion ne se fait qu'une fois).
+      update: { phone: rest.phone ?? undefined },
       create: { ...rest, created_by_admin_id: admin.id },
     });
     for (const p of products) {

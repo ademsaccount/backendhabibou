@@ -235,6 +235,8 @@ model Restaurant {
   logo_url            String?
   cover_url           String?
   address             String
+  /** Numero de telephone du commerce (affiche a l'appel direct depuis la carte livreur). */
+  phone               String?
   latitude            Float
   longitude           Float
   is_open             Boolean          @default(true)
