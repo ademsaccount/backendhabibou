@@ -4,12 +4,33 @@ export const idParam = z.object({ id: z.string().min(1) });
 
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** Regex pour numero tunisien normalise: +216 suivi de 8 chiffres (premier 2-9 sauf 0,1,6,8) */
+const TN_PHONE_RE = /^\+216[2-579]\d{7}$/;
+
+/** Zod schema pour telephone tunisien valide (entree utilisateur -> normalise) */
+const tnPhoneSchema = z
+  .string()
+  .trim()
+  .min(1, 'Numero de telephone requis')
+  .transform((val) => {
+    // Normalisation cote serveur (sera re-validee par le regex ci-dessous)
+    let digits = val.replace(/[\s\-\.\(\)]/g, '');
+    if (digits.startsWith('+216')) digits = digits.slice(4);
+    else if (digits.startsWith('00216')) digits = digits.slice(5);
+    else if (digits.startsWith('216')) digits = digits.slice(3);
+    return `+216${digits}`;
+  })
+  .refine((val) => TN_PHONE_RE.test(val), 'Numero de telephone invalide (8 chiffres, ex: 22 123 456)');
+
+/** Zod schema pour telephone optionnel (null/undefined autorises) */
+const optionalTnPhoneSchema = tnPhoneSchema.nullable().optional();
+
 export const registerSchema = z.object({
   body: z.object({
     email: z.string().trim().toLowerCase().regex(emailRe, 'Email invalide'),
     password: z.string().min(8, 'Mot de passe : 8 caracteres minimum'),
     full_name: z.string().trim().min(2, 'Nom complet requis'),
-    phone: z.string().trim().min(6).optional(),
+    phone: tnPhoneSchema,
     // --- DÉSACTIVÉ : plus de compte livreur (l'admin fait office de livreur unique) ---
     // role: z.enum(['client', 'livreur']).optional(),
     role: z.enum(['client']).optional(),
@@ -157,7 +178,7 @@ export const deleteAccountSchema = z.object({
 export const updateMeSchema = z.object({
   body: z.object({
     full_name: z.string().trim().min(2).optional(),
-    phone: z.string().trim().min(6).nullable().optional(),
+    phone: optionalTnPhoneSchema,
     avatar_url: z.string().min(1).nullable().optional(),
     vehicle_type: z.string().trim().min(2).max(30).optional(),
   }),

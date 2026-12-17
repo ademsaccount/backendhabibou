@@ -56,6 +56,8 @@ export const ERROR_CODES = [
   'EMAIL_NOT_VERIFIED',
   'MAIL_UNAVAILABLE',
   'TOO_MANY_REQUESTS',
+  // téléphone obligatoire pour comptes Google/Apple
+  'PHONE_REQUIRED',
   // suppression de compte (Apple 5.1.1(v))
   'ACTIVE_ORDER',
   'REAUTH_REQUIRED',

@@ -82,6 +82,7 @@ export function normalizeClaimEmail(raw: string | null | undefined): string | nu
  * Telephone : chiffres uniquement, ramene au format international utilise par
  * l'app (Tunisie, indicatif 216) pour que « 55 123 456 », « +216 55 123 456 »
  * et « 00216 55 123 456 » produisent la meme empreinte.
+ * Retourne les chiffres seulement (ex: 21622123456) pour compatibilite avec les empreintes existantes.
  */
 export function normalizeClaimPhone(raw: string | null | undefined): string | null {
   if (!raw) return null;
@@ -90,6 +91,29 @@ export function normalizeClaimPhone(raw: string | null | undefined): string | nu
   if (!digits.startsWith('216') && digits.length === 8) digits = `216${digits}`;
   if (digits.length < 8) return null;
   return digits;
+}
+
+/**
+ * Normalise un numero de telephone tunisien pour le stockage et l'affichage.
+ * - Accepte prefixes optionnels: +216, 00216, 216
+ * - Apres suppression du prefixe, doit rester exactement 8 chiffres
+ * - Le premier chiffre doit etre 2, 3, 4, 5, 7 ou 9 (operateurs tunisiens valides)
+ * - Retourne le format canonique: +216XXXXXXXX
+ * - Retourne null si invalide
+ */
+export function normalizeTnPhone(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  let digits = raw.replace(/[\s\-\.\(\)]/g, '');
+  // Enlever prefixe +216, 00216 ou 216
+  if (digits.startsWith('+216')) digits = digits.slice(4);
+  else if (digits.startsWith('00216')) digits = digits.slice(5);
+  else if (digits.startsWith('216')) digits = digits.slice(3);
+  // Doit faire exactement 8 chiffres
+  if (digits.length !== 8) return null;
+  // Premier chiffre: 2,3,4,5,7,9 (indicatifs tunisiens valides)
+  const firstDigit = digits[0];
+  if (!['2', '3', '4', '5', '7', '9'].includes(firstDigit)) return null;
+  return `+216${digits}`;
 }
 
 /** HMAC-SHA256(secret, "kind:valeur_normalisee") en hex. Jamais journalise. */

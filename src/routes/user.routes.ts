@@ -305,6 +305,17 @@ userRouter.put(
       res.json(req.user);
       return;
     }
+
+    // Comptes Google/Apple : le telephone est obligatoire, on ne peut pas le vider.
+    const currentUser = req.user!;
+    if (
+      body.phone !== undefined &&
+      body.phone === null &&
+      (currentUser.auth_provider === 'google' || currentUser.auth_provider === 'apple')
+    ) {
+      throw ApiError.badRequest('Le numéro de téléphone est obligatoire', 'PHONE_REQUIRED');
+    }
+
     const updated = await prisma.$transaction(async (tx) => {
       const user = await tx.user.update({
         where: { id: req.user!.id },
